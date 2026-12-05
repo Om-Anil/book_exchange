@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Create Resident Account — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="auth-card auth-card-wide">
+    <div class="auth-header">
+      <h1>Join GradHall Library</h1>
+      <p>Create your postgraduate resident account to share textbooks and request swaps.</p>
+    </div>
+
+    <form method="post" class="styled-form" data-validate-form novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-grid-2">
+        <div class="form-group {% if form.first_name.errors %}has-error{% endif %}">
+          <label for="{{ form.first_name.id_for_label }}">First Name <span class="req">*</span></label>
+          {{ form.first_name }}
+          <span class="field-error" data-error-for="{{ form.first_name.id_for_label }}">
+            {% for err in form.first_name.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.last_name.errors %}has-error{% endif %}">
+          <label for="{{ form.last_name.id_for_label }}">Last Name <span class="req">*</span></label>
+          {{ form.last_name }}
+          <span class="field-error" data-error-for="{{ form.last_name.id_for_label }}">
+            {% for err in form.last_name.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+          <label for="{{ form.username.id_for_label }}">Username <span class="req">*</span></label>
+          {{ form.username }}
+          <span class="field-error" data-error-for="{{ form.username.id_for_label }}">
+            {% for err in form.username.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+          <label for="{{ form.email.id_for_label }}">University Email <span class="req">*</span></label>
+          {{ form.email }}
+          <span class="field-error" data-error-for="{{ form.email.id_for_label }}">
+            {% for err in form.email.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.department.errors %}has-error{% endif %}">
+          <label for="{{ form.department.id_for_label }}">Department / Program</label>
+          {{ form.department }}
+        </div>
+
+        <div class="form-group {% if form.building.errors %}has-error{% endif %}">
+          <label for="{{ form.building.id_for_label }}">Wing &amp; Apartment</label>
+          {{ form.building }}
+        </div>
+
+        <div class="form-group {% if form.password1.errors %}has-error{% endif %}">
+          <label for="{{ form.password1.id_for_label }}">Password <span class="req">*</span></label>
+          {{ form.password1 }}
+          <span class="field-error" data-error-for="{{ form.password1.id_for_label }}">
+            {% for err in form.password1.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.password2.errors %}has-error{% endif %}">
+          <label for="{{ form.password2.id_for_label }}">Confirm Password <span class="req">*</span></label>
+          {{ form.password2 }}
+          <span class="field-error" data-error-for="{{ form.password2.id_for_label }}">
+            {% for err in form.password2.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="auth-footer">
+      Already a member? <a href="{% url 'accounts:login' %}">Sign in here</a>.
+    </p>
+  </div>
+</section>
+{% endblock %}

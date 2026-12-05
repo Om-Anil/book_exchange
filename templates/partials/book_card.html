@@ -1,0 +1,49 @@
+{% load static %}
+<article class="book-card">
+  <a href="{{ book.get_absolute_url }}" class="book-card-media" aria-label="View details for {{ book.title }}">
+    {% if book.cover_image %}
+      <img src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" class="book-cover-img" loading="lazy">
+    {% else %}
+      <div class="book-cover-placeholder category-{{ book.category }}">
+        <span class="placeholder-spine" aria-hidden="true"></span>
+        <span class="placeholder-category">{{ book.get_category_display }}</span>
+        <h3 class="placeholder-title">{{ book.title|truncatechars:52 }}</h3>
+        <p class="placeholder-author">{{ book.author|truncatechars:36 }}</p>
+        <span class="placeholder-edition">{{ book.edition }}{% if book.edition == 1 %}st{% elif book.edition == 2 %}nd{% elif book.edition == 3 %}rd{% else %}th{% endif %} Ed.</span>
+      </div>
+    {% endif %}
+
+    <div class="book-card-badges">
+      <span class="badge badge-status-{{ book.status }}">{{ book.get_status_display }}</span>
+      <span class="badge badge-exchange-{{ book.exchange_type }}">{{ book.get_exchange_type_display }}</span>
+    </div>
+  </a>
+
+  <div class="book-card-body">
+    <p class="book-card-category">{{ book.get_category_display }}</p>
+    <h3 class="book-card-title">
+      <a href="{{ book.get_absolute_url }}">{{ book.title }}</a>
+    </h3>
+    <p class="book-card-author">by {{ book.author }}</p>
+
+    <div class="book-card-meta">
+      <span class="mono-pill" title="ISBN">ISBN {{ book.isbn }}</span>
+      <span class="meta-dot" aria-hidden="true">&middot;</span>
+      <span>{{ book.copies }} {% if book.copies == 1 %}copy{% else %}copies{% endif %}</span>
+    </div>
+  </div>
+
+  <div class="book-card-footer">
+    <a href="{% url 'accounts:public_profile' book.owner.username %}" class="owner-chip">
+      <img
+        src="{% if book.owner.profile %}{{ book.owner.profile.avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+        alt="{{ book.owner.username }}"
+        class="owner-chip-avatar"
+        width="24"
+        height="24"
+      >
+      <span>{{ book.owner.get_full_name|default:book.owner.username }}</span>
+    </a>
+    <a href="{{ book.get_absolute_url }}" class="card-cta">Details &rarr;</a>
+  </div>
+</article>

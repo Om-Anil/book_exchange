@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="form-shell">
+    <div class="form-shell-header">
+      <h1>{{ page_title }}</h1>
+      <p>Share accurate edition and ISBN details so neighbours can find your textbook quickly.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="styled-form" data-validate-form novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-grid-2">
+        <div class="form-group form-span-2 {% if form.title.errors %}has-error{% endif %}">
+          <label for="{{ form.title.id_for_label }}">Book Title <span class="req">*</span></label>
+          {{ form.title }}
+          <span class="field-error" data-error-for="{{ form.title.id_for_label }}">
+            {% for err in form.title.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group form-span-2 {% if form.author.errors %}has-error{% endif %}">
+          <label for="{{ form.author.id_for_label }}">Author(s) <span class="req">*</span></label>
+          {{ form.author }}
+          <span class="field-error" data-error-for="{{ form.author.id_for_label }}">
+            {% for err in form.author.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.isbn.errors %}has-error{% endif %}">
+          <label for="{{ form.isbn.id_for_label }}">ISBN-10 or ISBN-13 <span class="req">*</span></label>
+          {{ form.isbn }}
+          <span class="field-help">Checksum verified. Hyphens allowed (e.g. 978-0-262-04630-5).</span>
+          <span class="field-error" data-error-for="{{ form.isbn.id_for_label }}">
+            {% for err in form.isbn.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.category.errors %}has-error{% endif %}">
+          <label for="{{ form.category.id_for_label }}">Subject Category</label>
+          {{ form.category }}
+          <span class="field-error" data-error-for="{{ form.category.id_for_label }}">
+            {% for err in form.category.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.edition.errors %}has-error{% endif %}">
+          <label for="{{ form.edition.id_for_label }}">Edition (1–50) <span class="req">*</span></label>
+          {{ form.edition }}
+          <span class="field-error" data-error-for="{{ form.edition.id_for_label }}">
+            {% for err in form.edition.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.copies.errors %}has-error{% endif %}">
+          <label for="{{ form.copies.id_for_label }}">Copies (1–20) <span class="req">*</span></label>
+          {{ form.copies }}
+          <span class="field-error" data-error-for="{{ form.copies.id_for_label }}">
+            {% for err in form.copies.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.exchange_type.errors %}has-error{% endif %}">
+          <label for="{{ form.exchange_type.id_for_label }}">Exchange Type</label>
+          {{ form.exchange_type }}
+          <span class="field-error" data-error-for="{{ form.exchange_type.id_for_label }}">
+            {% for err in form.exchange_type.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group {% if form.status.errors %}has-error{% endif %}">
+          <label for="{{ form.status.id_for_label }}">Availability Status</label>
+          {{ form.status }}
+          <span class="field-error" data-error-for="{{ form.status.id_for_label }}">
+            {% for err in form.status.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group form-span-2 {% if form.cover_image.errors %}has-error{% endif %}">
+          <label for="{{ form.cover_image.id_for_label }}">Cover Image (optional)</label>
+          {{ form.cover_image }}
+          <span class="field-help">JPG, JPEG, PNG, or WEBP up to 5 MB. A stylized cover placeholder is generated if omitted.</span>
+          <span class="field-error" data-error-for="{{ form.cover_image.id_for_label }}">
+            {% for err in form.cover_image.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+
+        <div class="form-group form-span-2 {% if form.description.errors %}has-error{% endif %}">
+          <label for="{{ form.description.id_for_label }}">Description &amp; Notes</label>
+          {{ form.description }}
+          <span class="field-error" data-error-for="{{ form.description.id_for_label }}">
+            {% for err in form.description.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        {% if object %}
+          <a href="{{ object.get_absolute_url }}" class="btn btn-ghost">Cancel</a>
+        {% else %}
+          <a href="{% url 'books:list' %}" class="btn btn-ghost">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}GradHall Library — Community Book Exchange Hub{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">Postgraduate Housing Reading Room</span>
+      <h1>Borrow, lend, and swap textbooks right down the hall.</h1>
+      <p class="hero-lead">
+        Discover graduate textbooks, reference manuals, and qualifying exam guides shared by your neighbours across Oak, Maple, Cedar, and Birch wings.
+      </p>
+
+      <form action="{% url 'books:list' %}" method="get" class="hero-search" role="search">
+        <label for="hero-search-input" class="sr-only">Search books by title, author, or ISBN</label>
+        <input
+          id="hero-search-input"
+          type="search"
+          name="q"
+          placeholder="Search by title, author, or ISBN (e.g. CLRS, Rudin, 978-0-262-04630-5)..."
+          autocomplete="off"
+        >
+        <button type="submit" class="btn btn-gold">Search Library</button>
+      </form>
+
+      <div class="hero-actions">
+        <a href="{% url 'books:list' %}" class="btn btn-outline-light">Browse Full Catalog</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'books:create' %}" class="btn btn-soft-light">+ List Your Textbook</a>
+        {% else %}
+          <a href="{% url 'accounts:signup' %}" class="btn btn-soft-light">Join the Exchange</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="Library statistics">
+      <div class="stat-card">
+        <span class="stat-value">{{ total_books }}</span>
+        <span class="stat-label">Total Books</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ available_books }}</span>
+        <span class="stat-label">Available Now</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ total_members }}</span>
+        <span class="stat-label">Resident Members</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if category_cards %}
+<section class="section container">
+  <div class="section-header">
+    <div>
+      <h2>Browse by Subject Shelf</h2>
+      <p class="section-subtitle">Jump directly to your department's core texts and exam guides.</p>
+    </div>
+    <a href="{% url 'books:list' %}" class="section-link">All shelves &rarr;</a>
+  </div>
+
+  <div class="category-grid">
+    {% for cat in category_cards %}
+      <a href="{% url 'books:list' %}?category={{ cat.value }}" class="category-tile">
+        <span class="category-tile-name">{{ cat.label }}</span>
+        <span class="category-tile-count">{{ cat.count }} {% if cat.count == 1 %}title{% else %}titles{% endif %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-tinted">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Recently Shelved</h2>
+        <p class="section-subtitle">The latest editions added by postgraduate residents.</p>
+      </div>
+      <a href="{% url 'books:list' %}" class="section-link">View all {{ total_books }} books &rarr;</a>
+    </div>
+
+    {% if recent_books %}
+      <div class="book-grid">
+        {% for book in recent_books %}
+          {% include "partials/book_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>The shelves are waiting for their first book</h3>
+        <p>Be the first resident to list a textbook or reference manual for your neighbours.</p>
+        <a href="{% url 'books:create' %}" class="btn btn-primary">Add the First Book</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

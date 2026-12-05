@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ book.title }} — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'books:home' %}">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'books:list' %}">Browse Books</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ book.title|truncatechars:45 }}</span>
+  </nav>
+
+  <div class="detail-layout">
+    <div class="detail-media-col">
+      <div class="detail-cover-frame">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" class="detail-cover-img">
+        {% else %}
+          <div class="book-cover-placeholder book-cover-placeholder-lg category-{{ book.category }}">
+            <span class="placeholder-spine" aria-hidden="true"></span>
+            <span class="placeholder-category">{{ book.get_category_display }}</span>
+            <h2 class="placeholder-title">{{ book.title }}</h2>
+            <p class="placeholder-author">{{ book.author }}</p>
+            <span class="placeholder-edition">Edition {{ book.edition }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="owner-card">
+        <span class="owner-card-label">Listed by resident</span>
+        <div class="owner-card-row">
+          <img
+            src="{% if book.owner.profile %}{{ book.owner.profile.avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+            alt="{{ book.owner.username }} avatar"
+            class="owner-card-avatar"
+            width="52"
+            height="52"
+          >
+          <div>
+            <a href="{% url 'accounts:public_profile' book.owner.username %}" class="owner-card-name">
+              {{ book.owner.get_full_name|default:book.owner.username }}
+            </a>
+            {% if book.owner.profile.department %}
+              <p class="owner-card-meta">{{ book.owner.profile.department }}</p>
+            {% endif %}
+            {% if book.owner.profile.building %}
+              <p class="owner-card-meta">{{ book.owner.profile.building }}</p>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'accounts:public_profile' book.owner.username %}" class="btn btn-outline btn-sm btn-block">
+          View Resident's Shelf
+        </a>
+      </div>
+    </div>
+
+    <div class="detail-info-col">
+      <div class="detail-badges">
+        <span class="badge badge-lg badge-status-{{ book.status }}">{{ book.get_status_display }}</span>
+        <span class="badge badge-lg badge-exchange-{{ book.exchange_type }}">{{ book.get_exchange_type_display }}</span>
+        <span class="badge badge-lg badge-neutral">{{ book.get_category_display }}</span>
+      </div>
+
+      <h1 class="detail-title">{{ book.title }}</h1>
+      <p class="detail-author">by {{ book.author }}</p>
+
+      <dl class="detail-specs">
+        <div>
+          <dt>ISBN</dt>
+          <dd class="mono-text">{{ book.isbn }}</dd>
+        </div>
+        <div>
+          <dt>Edition</dt>
+          <dd>{{ book.edition }}</dd>
+        </div>
+        <div>
+          <dt>Copies</dt>
+          <dd>{{ book.copies }}</dd>
+        </div>
+        <div>
+          <dt>Listed</dt>
+          <dd>{{ book.created_at|date:"M j, Y" }}</dd>
+        </div>
+      </dl>
+
+      <div class="detail-description">
+        <h2>About This Copy</h2>
+        {% if book.description %}
+          <p>{{ book.description|linebreaksbr }}</p>
+        {% else %}
+          <p class="text-muted">No additional condition notes provided by the owner.</p>
+        {% endif %}
+      </div>
+
+      {% if is_owner %}
+        <div class="action-panel action-panel-owner">
+          <div class="action-panel-head">
+            <h2>Manage Your Listing</h2>
+            {% if pending_requests_count %}
+              <a href="{% url 'books:requests_received' %}" class="badge badge-request-pending">
+                {{ pending_requests_count }} pending {% if pending_requests_count == 1 %}request{% else %}requests{% endif %}
+              </a>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{% url 'books:update_status' book.pk %}" class="inline-status-form">
+            {% csrf_token %}
+            <label for="id_quick_status">Quick Status Update</label>
+            <div class="inline-status-controls">
+              <select id="id_quick_status" name="status">
+                {% for val, label in status_form.fields.status.choices %}
+                  <option value="{{ val }}" {% if book.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+            </div>
+          </form>
+
+          <div class="owner-action-buttons">
+            <a href="{% url 'books:update' book.pk %}" class="btn btn-outline">Edit Listing</a>
+            <a href="{% url 'books:delete' book.pk %}" class="btn btn-danger-outline">Delete Book</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="action-panel">
+          <h2>Request to {% if book.exchange_type == 'swap' %}Swap{% else %}Borrow{% endif %}</h2>
+
+          {% if not user.is_authenticated %}
+            <p class="text-muted">Sign in with your resident account to send a borrow or swap inquiry to {{ book.owner.first_name|default:book.owner.username }}.</p>
+            <div class="action-row">
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">Log In to Request</a>
+              <a href="{% url 'accounts:signup' %}" class="btn btn-outline">Create Resident Account</a>
+            </div>
+          {% elif existing_pending_request %}
+            <div class="notice-box notice-amber">
+              <strong>Request Pending</strong>
+              <p>You already sent a request for this book on {{ existing_pending_request.created_at|date:"M j, Y" }}. Check your <a href="{% url 'books:dashboard' %}?tab=my_requests">Dashboard</a> for updates.</p>
+            </div>
+          {% elif not book.is_available %}
+            <div class="notice-box notice-muted">
+              <strong>Currently {{ book.get_status_display }}</strong>
+              <p>This book is not open for new borrow requests right now. Check back later or browse similar titles below.</p>
+            </div>
+          {% else %}
+            <form method="post" action="{% url 'books:request_borrow' book.pk %}" class="styled-form" data-validate-form novalidate>
+              {% csrf_token %}
+              {% if borrow_form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                  {% for err in borrow_form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="form-group {% if borrow_form.message.errors %}has-error{% endif %}">
+                <label for="{{ borrow_form.message.id_for_label }}">
+                  Your message to {{ book.owner.first_name|default:book.owner.username }}
+                </label>
+                {{ borrow_form.message }}
+                <div class="field-meta">
+                  <span class="field-help">Minimum 10 characters. Mention when you can meet or which book you can swap.</span>
+                  <span class="char-counter" data-char-counter="{{ borrow_form.message.id_for_label }}">0 / 10+ chars</span>
+                </div>
+                <span class="field-error" data-error-for="{{ borrow_form.message.id_for_label }}">
+                  {% for err in borrow_form.message.errors %}{{ err }}{% endfor %}
+                </span>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Send Request</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related_books %}
+    <div class="related-section">
+      <div class="section-header">
+        <h2>More in {{ book.get_category_display }}</h2>
+        <a href="{% url 'books:list' %}?category={{ book.category }}" class="section-link">See shelf &rarr;</a>
+      </div>
+      <div class="book-grid">
+        {% for book in related_books %}
+          {% include "partials/book_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

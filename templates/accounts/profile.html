@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.display_name }} — Resident Profile{% endblock %}
+
+{% block content %}
+<section class="profile-banner">
+  <div class="container profile-banner-inner">
+    <div class="profile-identity">
+      <img
+        src="{{ profile.avatar_url }}"
+        alt="{{ profile.display_name }} avatar"
+        class="profile-avatar-lg"
+        width="104"
+        height="104"
+      >
+      <div>
+        <div class="profile-name-row">
+          <h1>{{ profile.display_name }}</h1>
+          <span class="profile-handle">@{{ profile_user.username }}</span>
+        </div>
+
+        <div class="profile-meta-pills">
+          {% if profile.department %}
+            <span class="badge badge-neutral">{{ profile.department }}</span>
+          {% endif %}
+          {% if profile.building %}
+            <span class="badge badge-neutral">{{ profile.building }}</span>
+          {% endif %}
+          <span class="badge badge-status-available">{{ available_count }} available now</span>
+        </div>
+
+        {% if profile.bio %}
+          <p class="profile-bio">{{ profile.bio }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if is_own_profile %}
+      <div class="profile-actions">
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline">Edit Profile &amp; Avatar</a>
+        <a href="{% url 'books:create' %}" class="btn btn-primary">+ Add Book</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container section-compact">
+  <div class="section-header">
+    <div>
+      <h2>{{ profile_user.first_name|default:profile_user.username }}'s Shelf ({{ listings|length }})</h2>
+      <p class="section-subtitle">Textbooks, manuals, and guides shared by this resident.</p>
+    </div>
+  </div>
+
+  {% if listings %}
+    <div class="book-grid">
+      {% for book in listings %}
+        {% include "partials/book_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No books listed yet</h3>
+      <p>
+        {% if is_own_profile %}
+          Start sharing your shelf with neighbours in GradHall.
+        {% else %}
+          {{ profile.display_name }} hasn't added any books to the exchange yet.
+        {% endif %}
+      </p>
+      {% if is_own_profile %}
+        <a href="{% url 'books:create' %}" class="btn btn-primary">Add Your First Book</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

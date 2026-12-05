@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Books — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <h1>Library Catalog</h1>
+      <p class="page-subtitle">
+        {% if total_results %}
+          Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }} of {{ total_results }} {% if total_results == 1 %}book{% else %}books{% endif %}
+          {% if filters.q %}matching &ldquo;{{ filters.q }}&rdquo;{% endif %}
+        {% else %}
+          No books matched your current filters.
+        {% endif %}
+      </p>
+    </div>
+    <a href="{% url 'books:create' %}" class="btn btn-primary">+ List a Book</a>
+  </div>
+</section>
+
+<section class="container section-compact">
+  <form method="get" action="{% url 'books:list' %}" class="filter-panel" aria-label="Search and filter books">
+    <div class="filter-search">
+      <label for="id_q">Search</label>
+      <input
+        id="id_q"
+        type="search"
+        name="q"
+        value="{{ filters.q }}"
+        placeholder="Title, author, or ISBN..."
+      >
+    </div>
+
+    <div class="filter-field">
+      <label for="id_category">Subject</label>
+      <select id="id_category" name="category">
+        <option value="">All subjects</option>
+        {% for val, label in category_choices %}
+          <option value="{{ val }}" {% if filters.category == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="id_status">Availability</label>
+      <select id="id_status" name="status">
+        <option value="">Any status</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="id_exchange_type">Exchange</label>
+      <select id="id_exchange_type" name="exchange_type">
+        <option value="">Lend &amp; Swap</option>
+        {% for val, label in exchange_type_choices %}
+          <option value="{{ val }}" {% if filters.exchange_type == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="id_sort">Sort by</label>
+      <select id="id_sort" name="sort">
+        {% for val, label in sort_choices %}
+          <option value="{{ val }}" {% if filters.sort == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      {% if has_active_filters %}
+        <a href="{% url 'books:list' %}" class="btn btn-ghost">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if books %}
+    <div class="book-grid">
+      {% for book in books %}
+        {% include "partials/book_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <h3>No matching textbooks found</h3>
+      <p>Try widening your search query or resetting one of the shelf filters.</p>
+      <div class="empty-state-actions">
+        <a href="{% url 'books:list' %}" class="btn btn-primary">Reset Filters</a>
+        <a href="{% url 'books:create' %}" class="btn btn-outline">List a Book Yourself</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

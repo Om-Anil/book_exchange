@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Requests Received — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <h1>Requests Received</h1>
+      <p class="page-subtitle">Accepting a request automatically marks the book as Reserved.</p>
+    </div>
+    <a href="{% url 'books:dashboard' %}" class="btn btn-outline">&larr; Back to Dashboard</a>
+  </div>
+</section>
+
+<section class="container section-compact">
+  {% if requests_received %}
+    <div class="dashboard-list">
+      {% for req in requests_received %}
+        <article class="dashboard-row">
+          <div class="dashboard-row-main">
+            <div class="dashboard-row-badges">
+              <span class="badge badge-request-{{ req.status }}">{{ req.get_status_display }}</span>
+              <span class="badge badge-status-{{ req.book.status }}">Book: {{ req.book.get_status_display }}</span>
+            </div>
+            <h3><a href="{{ req.book.get_absolute_url }}">{{ req.book.title }}</a></h3>
+            <div class="requester-line">
+              <img
+                src="{% if req.requester.profile %}{{ req.requester.profile.avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                alt="{{ req.requester.username }}"
+                class="owner-chip-avatar"
+                width="26"
+                height="26"
+              >
+              <span>
+                <a href="{% url 'accounts:public_profile' req.requester.username %}">
+                  {{ req.requester.get_full_name|default:req.requester.username }}
+                </a>
+                {% if req.requester.profile.building %}({{ req.requester.profile.building }}){% endif %}
+                &middot; {{ req.created_at|date:"M j, Y \a\t H:i" }}
+              </span>
+            </div>
+            <blockquote class="request-quote">{{ req.message }}</blockquote>
+          </div>
+
+          {% if req.status == 'pending' %}
+            <div class="dashboard-row-controls">
+              <form method="post" action="{% url 'books:respond_request' req.pk %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="accept">
+                <input type="hidden" name="next" value="{% url 'books:requests_received' %}">
+                <button type="submit" class="btn btn-sm btn-primary">Accept &amp; Reserve</button>
+              </form>
+              <form method="post" action="{% url 'books:respond_request' req.pk %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="decline">
+                <input type="hidden" name="next" value="{% url 'books:requests_received' %}">
+                <button type="submit" class="btn btn-sm btn-danger-outline">Decline</button>
+              </form>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No borrow requests received yet</h3>
+      <p>Once neighbours send inquiries on your books, you can accept or decline them right here.</p>
+      <a href="{% url 'books:create' %}" class="btn btn-primary">List Another Book</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

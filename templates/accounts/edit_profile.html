@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="form-shell">
+    <div class="form-shell-header">
+      <h1>Edit Resident Profile</h1>
+      <p>Update your apartment wing, department, bio, or profile photo.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="styled-form" data-validate-form novalidate>
+      {% csrf_token %}
+
+      <div class="avatar-upload-box">
+        <img
+          src="{{ profile.avatar_url }}"
+          alt="Current avatar preview"
+          class="profile-avatar-lg"
+          id="avatar-preview"
+          width="96"
+          height="96"
+        >
+        <div class="avatar-upload-controls form-group {% if profile_form.avatar.errors %}has-error{% endif %}">
+          <label for="{{ profile_form.avatar.id_for_label }}">Profile Photo</label>
+          {{ profile_form.avatar }}
+          <span class="field-help">JPG, JPEG, PNG, or WEBP only &middot; Maximum 2 MB. Replacing deletes your previous file.</span>
+          <span class="field-error" data-error-for="{{ profile_form.avatar.id_for_label }}">
+            {% for err in profile_form.avatar.errors %}{{ err }}{% endfor %}
+          </span>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group {% if user_form.first_name.errors %}has-error{% endif %}">
+          <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+          {{ user_form.first_name }}
+          <span class="field-error">{% for err in user_form.first_name.errors %}{{ err }}{% endfor %}</span>
+        </div>
+
+        <div class="form-group {% if user_form.last_name.errors %}has-error{% endif %}">
+          <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+          {{ user_form.last_name }}
+          <span class="field-error">{% for err in user_form.last_name.errors %}{{ err }}{% endfor %}</span>
+        </div>
+
+        <div class="form-group form-span-2 {% if user_form.email.errors %}has-error{% endif %}">
+          <label for="{{ user_form.email.id_for_label }}">Email Address</label>
+          {{ user_form.email }}
+          <span class="field-error">{% for err in user_form.email.errors %}{{ err }}{% endfor %}</span>
+        </div>
+
+        <div class="form-group {% if profile_form.department.errors %}has-error{% endif %}">
+          <label for="{{ profile_form.department.id_for_label }}">Department / Program</label>
+          {{ profile_form.department }}
+          <span class="field-error">{% for err in profile_form.department.errors %}{{ err }}{% endfor %}</span>
+        </div>
+
+        <div class="form-group {% if profile_form.building.errors %}has-error{% endif %}">
+          <label for="{{ profile_form.building.id_for_label }}">Wing &amp; Apartment</label>
+          {{ profile_form.building }}
+          <span class="field-error">{% for err in profile_form.building.errors %}{{ err }}{% endfor %}</span>
+        </div>
+
+        <div class="form-group form-span-2 {% if profile_form.bio.errors %}has-error{% endif %}">
+          <label for="{{ profile_form.bio.id_for_label }}">Bio</label>
+          {{ profile_form.bio }}
+          <span class="field-error">{% for err in profile_form.bio.errors %}{{ err }}{% endfor %}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+        <a href="{% url 'accounts:public_profile' user.username %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

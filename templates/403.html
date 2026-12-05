@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403) — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="error-card">
+    <span class="error-code">403</span>
+    <h1>Owner permissions required.</h1>
+    <p>Only the resident who listed this book can edit, delete, or respond to its borrow requests.</p>
+    <div class="error-actions">
+      <a href="{% url 'books:list' %}" class="btn btn-primary">Browse the Catalog</a>
+      <a href="{% url 'books:dashboard' %}" class="btn btn-outline">Go to My Dashboard</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
