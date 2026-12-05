@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ book.title }} — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="confirm-card">
+    <span class="badge badge-status-borrowed">Confirm Removal</span>
+    <h1>Remove &ldquo;{{ book.title }}&rdquo;?</h1>
+    <p>
+      This will permanently remove <strong>{{ book.title }}</strong> by {{ book.author }} (ISBN {{ book.isbn }}) and any associated borrow requests from the community library.
+    </p>
+
+    <form method="post" class="confirm-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete Book</button>
+      <a href="{{ book.get_absolute_url }}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

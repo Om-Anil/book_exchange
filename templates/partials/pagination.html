@@ -1,0 +1,51 @@
+{% if is_paginated %}
+<nav class="pagination-bar" aria-label="Book catalog pagination">
+  <p class="pagination-summary">
+    Page <strong>{{ page_obj.number }}</strong> of <strong>{{ paginator.num_pages }}</strong>
+    <span class="pagination-count">({{ paginator.count }} {% if paginator.count == 1 %}book{% else %}books{% endif %})</span>
+  </p>
+
+  <ul class="pagination-list">
+    {% if page_obj.has_previous %}
+      <li>
+        <a
+          class="page-btn"
+          href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+          aria-label="Previous page"
+        >&larr; Previous</a>
+      </li>
+    {% else %}
+      <li><span class="page-btn is-disabled" aria-disabled="true">&larr; Previous</span></li>
+    {% endif %}
+
+    {% for page_num in elided_page_range %}
+      {% if page_num == paginator.ELLIPSIS %}
+        <li><span class="page-ellipsis" aria-hidden="true">&hellip;</span></li>
+      {% elif page_num == page_obj.number %}
+        <li>
+          <span class="page-num is-current" aria-current="page">{{ page_num }}</span>
+        </li>
+      {% else %}
+        <li>
+          <a
+            class="page-num"
+            href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_num }}"
+          >{{ page_num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li>
+        <a
+          class="page-btn"
+          href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+          aria-label="Next page"
+        >Next &rarr;</a>
+      </li>
+    {% else %}
+      <li><span class="page-btn is-disabled" aria-disabled="true">Next &rarr;</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

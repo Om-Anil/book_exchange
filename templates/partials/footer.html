@@ -1,0 +1,32 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <h3>GradHall Library &amp; Book Exchange</h3>
+      <p>A peer-to-peer reading room for postgraduate residents. Share textbooks, lab manuals, and qualifying exam guides right down the hall.</p>
+    </div>
+
+    <div class="footer-links">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="{% url 'books:home' %}">Home</a></li>
+        <li><a href="{% url 'books:list' %}">Browse Catalog</a></li>
+        <li><a href="{% url 'books:create' %}">List a Book</a></li>
+        <li><a href="{% url 'books:dashboard' %}">Resident Dashboard</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h4>Community Guidelines</h4>
+      <ul>
+        <li>Return borrowed texts cleanly &amp; on time</li>
+        <li>Keep availability status up to date</li>
+        <li>Meet in the Oak or Maple study lounge</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>&copy; {% now "Y" %} GradHall Community Library &amp; Book Exchange Hub.</p>
+    <p>Built with Django for postgraduate scholars.</p>
+  </div>
+</footer>

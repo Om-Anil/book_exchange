@@ -1,0 +1,93 @@
+{% load static %}
+<header class="navbar-wrapper">
+  <nav class="navbar container" aria-label="Primary navigation">
+    <a class="brand" href="{% url 'books:home' %}">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M8 7h8M8 11h6"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">GradHall Library</span>
+        <span class="brand-subtitle">Resident Book Exchange</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="nav-toggle"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+      aria-label="Toggle navigation menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="nav-menu" id="nav-menu">
+      <ul class="nav-links">
+        <li>
+          <a href="{% url 'books:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Home</a>
+        </li>
+        <li>
+          <a href="{% url 'books:list' %}" class="nav-link {% if request.resolver_match.url_name == 'list' %}is-active{% endif %}">Browse Books</a>
+        </li>
+        <li>
+          <a href="{% url 'books:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'requests_received' %}is-active{% endif %}">My Listings</a>
+        </li>
+        <li>
+          <a href="{% url 'books:create' %}" class="nav-link nav-link-add {% if request.resolver_match.url_name == 'create' %}is-active{% endif %}">+ Add Book</a>
+        </li>
+      </ul>
+
+      <div class="nav-auth">
+        {% if user.is_authenticated %}
+          <div class="user-dropdown" data-dropdown>
+            <button
+              type="button"
+              class="user-dropdown-trigger"
+              data-dropdown-trigger
+              aria-expanded="false"
+              aria-haspopup="true"
+            >
+              <img
+                src="{% if user.profile %}{{ user.profile.avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                alt="{{ user.username }} avatar"
+                class="nav-avatar"
+                width="34"
+                height="34"
+              >
+              <span class="nav-username">{{ user.first_name|default:user.username }}</span>
+              <svg class="chevron" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+
+            <div class="user-dropdown-menu" data-dropdown-menu role="menu">
+              <div class="dropdown-header">
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <span>@{{ user.username }}</span>
+              </div>
+              <a href="{% url 'books:dashboard' %}" class="dropdown-item" role="menuitem">Dashboard &amp; My Listings</a>
+              <a href="{% url 'books:requests_received' %}" class="dropdown-item" role="menuitem">Requests Received</a>
+              <a href="{% url 'accounts:public_profile' user.username %}" class="dropdown-item" role="menuitem">Public Profile</a>
+              <a href="{% url 'accounts:edit_profile' %}" class="dropdown-item" role="menuitem">Edit Profile &amp; Avatar</a>
+              <div class="dropdown-divider"></div>
+              <form method="post" action="{% url 'accounts:logout' %}" class="dropdown-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item dropdown-item-danger" role="menuitem">Sign Out</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Log In</a>
+          <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Log In — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="container section-compact">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Welcome Back</h1>
+      <p>Sign in to manage your textbook listings and borrow requests.</p>
+    </div>
+
+    <form method="post" class="styled-form" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        <span class="field-error">{% for err in form.username.errors %}{{ err }}{% endfor %}</span>
+      </div>
+
+      <div class="form-group {% if form.password.errors %}has-error{% endif %}">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        <span class="field-error">{% for err in form.password.errors %}{{ err }}{% endfor %}</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <p class="auth-footer">
+      New to GradHall Library? <a href="{% url 'accounts:signup' %}">Create a resident account</a>.
+    </p>
+  </div>
+</section>
+{% endblock %}

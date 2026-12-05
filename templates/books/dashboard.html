@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Resident Dashboard — GradHall Library{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <h1>Resident Dashboard</h1>
+      <p class="page-subtitle">Manage your shared textbooks, track borrow inquiries, and respond to neighbours.</p>
+    </div>
+    <div class="header-actions">
+      <a href="{% url 'books:requests_received' %}" class="btn btn-outline">
+        Requests Received
+        {% if pending_received_count %}
+          <span class="pill-count">{{ pending_received_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{% url 'books:create' %}" class="btn btn-primary">+ Add Book</a>
+    </div>
+  </div>
+</section>
+
+<section class="container section-compact">
+  <div class="tabs-bar" role="tablist" aria-label="Dashboard sections">
+    <a href="?tab=listings" class="tab-link {% if active_tab == 'listings' %}is-active{% endif %}" role="tab" aria-selected="{% if active_tab == 'listings' %}true{% else %}false{% endif %}">
+      My Listings <span class="tab-count">{{ my_listings|length }}</span>
+    </a>
+    <a href="?tab=my_requests" class="tab-link {% if active_tab == 'my_requests' %}is-active{% endif %}" role="tab" aria-selected="{% if active_tab == 'my_requests' %}true{% else %}false{% endif %}">
+      My Requests <span class="tab-count">{{ my_requests|length }}</span>
+    </a>
+    <a href="?tab=received" class="tab-link {% if active_tab == 'received' %}is-active{% endif %}" role="tab" aria-selected="{% if active_tab == 'received' %}true{% else %}false{% endif %}">
+      Requests Received
+      <span class="tab-count {% if pending_received_count %}tab-count-alert{% endif %}">{{ requests_received|length }}</span>
+    </a>
+  </div>
+
+  {% if active_tab == 'listings' %}
+    {% if my_listings %}
+      <div class="dashboard-list">
+        {% for book in my_listings %}
+          <article class="dashboard-row">
+            <div class="dashboard-row-main">
+              <div class="dashboard-row-badges">
+                <span class="badge badge-status-{{ book.status }}">{{ book.get_status_display }}</span>
+                <span class="badge badge-exchange-{{ book.exchange_type }}">{{ book.get_exchange_type_display }}</span>
+                {% if book.pending_count %}
+                  <a href="?tab=received" class="badge badge-request-pending">{{ book.pending_count }} pending</a>
+                {% endif %}
+              </div>
+              <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+              <p class="text-muted">{{ book.author }} &middot; Ed. {{ book.edition }} &middot; <span class="mono-text">{{ book.isbn }}</span></p>
+            </div>
+
+            <div class="dashboard-row-controls">
+              <form method="post" action="{% url 'books:update_status' book.pk %}" class="mini-status-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'books:dashboard' %}?tab=listings">
+                <label class="sr-only" for="status-{{ book.pk }}">Status for {{ book.title }}</label>
+                <select id="status-{{ book.pk }}" name="status" aria-label="Change availability status">
+                  {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if book.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline">Save</button>
+              </form>
+
+              <div class="row-links">
+                <a href="{% url 'books:update' book.pk %}" class="btn btn-sm btn-ghost">Edit</a>
+                <a href="{% url 'books:delete' book.pk %}" class="btn btn-sm btn-danger-outline">Delete</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>You haven't listed any books yet</h3>
+        <p>Share textbooks you've already finished this semester with fellow residents.</p>
+        <a href="{% url 'books:create' %}" class="btn btn-primary">Add Your First Book</a>
+      </div>
+    {% endif %}
+
+  {% elif active_tab == 'my_requests' %}
+    {% if my_requests %}
+      <div class="dashboard-list">
+        {% for req in my_requests %}
+          <article class="dashboard-row">
+            <div class="dashboard-row-main">
+              <div class="dashboard-row-badges">
+                <span class="badge badge-request-{{ req.status }}">{{ req.get_status_display }}</span>
+                <span class="badge badge-status-{{ req.book.status }}">Book: {{ req.book.get_status_display }}</span>
+              </div>
+              <h3><a href="{{ req.book.get_absolute_url }}">{{ req.book.title }}</a></h3>
+              <p class="text-muted">
+                Owner: <a href="{% url 'accounts:public_profile' req.book.owner.username %}">{{ req.book.owner.get_full_name|default:req.book.owner.username }}</a>
+                &middot; Sent {{ req.created_at|date:"M j, Y" }}
+              </p>
+              <blockquote class="request-quote">{{ req.message }}</blockquote>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No borrow requests sent yet</h3>
+        <p>Browse the community catalog to request a textbook or suggest a swap.</p>
+        <a href="{% url 'books:list' %}" class="btn btn-primary">Browse Books</a>
+      </div>
+    {% endif %}
+
+  {% else %}
+    {% if requests_received %}
+      <div class="dashboard-list">
+        {% for req in requests_received %}
+          <article class="dashboard-row">
+            <div class="dashboard-row-main">
+              <div class="dashboard-row-badges">
+                <span class="badge badge-request-{{ req.status }}">{{ req.get_status_display }}</span>
+                <span class="badge badge-status-{{ req.book.status }}">Book: {{ req.book.get_status_display }}</span>
+              </div>
+              <h3><a href="{{ req.book.get_absolute_url }}">{{ req.book.title }}</a></h3>
+              <p class="text-muted">
+                From:
+                <a href="{% url 'accounts:public_profile' req.requester.username %}">
+                  {{ req.requester.get_full_name|default:req.requester.username }} (@{{ req.requester.username }})
+                </a>
+                {% if req.requester.profile.building %}&middot; {{ req.requester.profile.building }}{% endif %}
+                &middot; {{ req.created_at|date:"M j, Y" }}
+              </p>
+              <blockquote class="request-quote">{{ req.message }}</blockquote>
+            </div>
+
+            {% if req.status == 'pending' %}
+              <div class="dashboard-row-controls">
+                <form method="post" action="{% url 'books:respond_request' req.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="accept">
+                  <input type="hidden" name="next" value="{% url 'books:dashboard' %}?tab=received">
+                  <button type="submit" class="btn btn-sm btn-primary">Accept &amp; Reserve</button>
+                </form>
+                <form method="post" action="{% url 'books:respond_request' req.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="decline">
+                  <input type="hidden" name="next" value="{% url 'books:dashboard' %}?tab=received">
+                  <button type="submit" class="btn btn-sm btn-danger-outline">Decline</button>
+                </form>
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No incoming requests yet</h3>
+        <p>When fellow residents ask to borrow or swap one of your books, their requests will appear here.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
