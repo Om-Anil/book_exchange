@@ -7,6 +7,7 @@ and DATABASE_URL (PostgreSQL) in production, and serves static assets via
 WhiteNoise.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -37,6 +38,8 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Application definition
 INSTALLED_APPS = [
+    "cloudinary",
+    "cloudinary_storage",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -126,10 +129,17 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Storage backends: easily swap DEFAULT_FILE_STORAGE_BACKEND for S3 / Cloudinary / GCS
-DEFAULT_FILE_STORAGE_BACKEND = config(
-    "DEFAULT_FILE_STORAGE_BACKEND",
-    default="django.core.files.storage.FileSystemStorage",
+# Cloudinary is optional; python-decouple also reads CLOUDINARY_URL from .env.
+# The Cloudinary SDK reads the process environment directly, so expose the
+# decouple-loaded value there when it is configured in a local .env file.
+CLOUDINARY_URL = config("CLOUDINARY_URL", default="")
+if CLOUDINARY_URL:
+    os.environ.setdefault("CLOUDINARY_URL", CLOUDINARY_URL)
+
+DEFAULT_FILE_STORAGE_BACKEND = (
+    "cloudinary_storage.storage.MediaCloudinaryStorage"
+    if CLOUDINARY_URL
+    else "django.core.files.storage.FileSystemStorage"
 )
 STATICFILES_STORAGE_BACKEND = (
     "django.contrib.staticfiles.storage.StaticFilesStorage"
