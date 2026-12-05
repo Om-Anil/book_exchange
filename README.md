@@ -53,6 +53,9 @@ A peer-to-peer Django 5 web application for a postgraduate student housing compl
    ```
 
    For local development, keep `DEBUG=True` and leave `DATABASE_URL` unset to use SQLite.
+   Uploaded avatars and book covers use the local `media/` directory by default. To
+   store them in Cloudinary, set `CLOUDINARY_URL` in `.env` to your Cloudinary
+   connection URL (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`).
 
 4. **Apply migrations**
 
@@ -133,10 +136,4 @@ When `DEBUG=False`, HTTPS hardening (`SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECU
 ### 3. Static & Media Files in Production
 
 - **Static files**: Served directly and efficiently by **WhiteNoise** (`CompressedManifestStaticFilesStorage`) from `STATIC_ROOT` (`staticfiles/`).
-- **Media uploads (avatars & book covers)**: Ephemeral containers on PaaS hosts wipe local `media/` files on redeploy. In production, either:
-  1. Attach a **persistent disk** mounted at `media/`, **or**
-  2. Switch to cloud object storage (Amazon S3, Cloudflare R2, Google Cloud Storage, or Cloudinary) by installing `django-storages` (or `django-cloudinary-storage`) and setting the `DEFAULT_FILE_STORAGE_BACKEND` environment variable (used by `STORAGES["default"]["BACKEND"]` in `book_exchange/settings.py`), e.g.:
-
-     ```bash
-     DEFAULT_FILE_STORAGE_BACKEND=storages.backends.s3.S3Storage
-     ```
+- **Media uploads (avatars & book covers)**: Ephemeral containers wipe local `media/` files on redeploy. Set `CLOUDINARY_URL` to your Cloudinary connection URL to enable Cloudinary. If it is unset, Django stores uploads under `MEDIA_ROOT` (`media/`). Image extension, size, and Pillow content checks continue to run before uploads are saved.
