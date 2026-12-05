@@ -6,8 +6,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Value
+from django.db.models.functions import Replace
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -73,15 +75,140 @@ class HomeView(TemplateView):
         return context
 
 
+SORT_OPTIONS = {
+    "newest": ("Newest first", "-created_at"),
+    "oldest": ("Oldest first", "created_at"),
+    "title_asc": ("Title (A–Z)", "title"),
+    "title_desc": ("Title (Z–A)", "-title"),
+    "author_asc": ("Author (A–Z)", "author"),
+}
+
+
+def safe_paginate(queryset, page_param, per_page: int = 8):
+    """
+    Paginate queryset safely:
+    - Non-integer or <= 0 page parameter -> page 1
+    - Out-of-range (> num_pages) page parameter -> last page
+    """
+    paginator = Paginator(queryset, per_page)
+    try:
+        page_number = int(page_param)
+    except (TypeError, ValueError):
+        page_number = 1
+
+    if page_number < 1:
+        page_number = 1
+    elif page_number > paginator.num_pages:
+        page_number = paginator.num_pages
+
+    page_obj = paginator.page(page_number)
+    return paginator, page_obj
+
+
 class BookListView(ListView):
-    """Public book catalog (enhanced with search, filters, sorting, and pagination)."""
+    """Public book catalog with search, filters, sorting, and 8-per-page pagination."""
 
     model = Book
     template_name = "books/book_list.html"
     context_object_name = "books"
+    paginate_by = 8
+
+    def get_filter_params(self):
+        params = self.request.GET
+        q = params.get("q", "").strip()
+        category = params.get("category", "").strip()
+        status = params.get("status", "").strip()
+        exchange_type = params.get("exchange_type", "").strip()
+        sort = params.get("sort", "newest").strip()
+
+        if category not in Book.Category.values:
+            category = ""
+        if status not in Book.Status.values:
+            status = ""
+        if exchange_type not in Book.ExchangeType.values:
+            exchange_type = ""
+        if sort not in SORT_OPTIONS:
+            sort = "newest"
+
+        return {
+            "q": q,
+            "category": category,
+            "status": status,
+            "exchange_type": exchange_type,
+            "sort": sort,
+        }
 
     def get_queryset(self):
-        return Book.objects.select_related("owner", "owner__profile")
+        filters = self.get_filter_params()
+        qs = Book.objects.select_related("owner", "owner__profile")
+
+        if filters["q"]:
+            query = filters["q"]
+            compact_isbn = query.replace("-", "").replace(" ", "")
+            qs = qs.annotate(
+                clean_isbn=Replace(
+                    Replace("isbn", Value("-"), Value("")),
+                    Value(" "),
+                    Value(""),
+                )
+            ).filter(
+                Q(title__icontains=query)
+                | Q(author__icontains=query)
+                | Q(isbn__icontains=query)
+                | Q(clean_isbn__icontains=compact_isbn)
+            )
+
+        if filters["category"]:
+            qs = qs.filter(category=filters["category"])
+        if filters["status"]:
+            qs = qs.filter(status=filters["status"])
+        if filters["exchange_type"]:
+            qs = qs.filter(exchange_type=filters["exchange_type"])
+
+        order_field = SORT_OPTIONS[filters["sort"]][1]
+        return qs.order_by(order_field, "id")
+
+    def paginate_queryset(self, queryset, page_size):
+        paginator, page_obj = safe_paginate(
+            queryset, self.request.GET.get("page"), per_page=page_size
+        )
+        return paginator, page_obj, page_obj.object_list, page_obj.has_other_pages()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        filters = self.get_filter_params()
+        paginator = context["paginator"]
+        page_obj = context["page_obj"]
+
+        query_params = self.request.GET.copy()
+        query_params.pop("page", None)
+
+        context.update(
+            {
+                "filters": filters,
+                "has_active_filters": any(
+                    [
+                        filters["q"],
+                        filters["category"],
+                        filters["status"],
+                        filters["exchange_type"],
+                        filters["sort"] != "newest",
+                    ]
+                ),
+                "category_choices": Book.Category.choices,
+                "status_choices": Book.Status.choices,
+                "exchange_type_choices": Book.ExchangeType.choices,
+                "sort_choices": [
+                    (key, label) for key, (label, _) in SORT_OPTIONS.items()
+                ],
+                "querystring": query_params.urlencode(),
+                "elided_page_range": paginator.get_elided_page_range(
+                    page_obj.number, on_each_side=1, on_ends=1
+                ),
+                "total_results": paginator.count,
+            }
+        )
+        return context
 
 
 class BookDetailView(DetailView):
