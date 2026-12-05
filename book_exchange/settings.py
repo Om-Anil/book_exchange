@@ -146,6 +146,9 @@ STATICFILES_STORAGE_BACKEND = (
     if (DEBUG or TESTING)
     else "whitenoise.storage.CompressedManifestStaticFilesStorage"
 )
+# django-cloudinary-storage's collectstatic command still reads this legacy
+# setting. Keep it aligned with Django's staticfiles STORAGES backend.
+STATICFILES_STORAGE = STATICFILES_STORAGE_BACKEND
 
 STORAGES = {
     "default": {
