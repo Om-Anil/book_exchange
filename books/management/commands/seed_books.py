@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from accounts.models import Profile
 from books.models import Book, BorrowRequest
 
 User = get_user_model()
@@ -410,16 +411,14 @@ class Command(BaseCommand):
                 user.save()
                 created_users += 1
 
-            # Update Profile if accounts Profile signal/model is present
-            if hasattr(user, "profile"):
-                profile = user.profile
-                changed = False
-                for field in ("department", "building", "bio"):
-                    if hasattr(profile, field) and not getattr(profile, field):
-                        setattr(profile, field, udata[field])
-                        changed = True
-                if changed:
-                    profile.save()
+            profile, _ = Profile.objects.get_or_create(user=user)
+            changed = False
+            for field in ("department", "building", "bio"):
+                if not getattr(profile, field):
+                    setattr(profile, field, udata[field])
+                    changed = True
+            if changed:
+                profile.save()
 
             users_by_username[user.username] = user
 
